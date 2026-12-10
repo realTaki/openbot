@@ -1,6 +1,6 @@
 import { AppLogo, type AppLogoVariant, ProviderLogo } from "@openbot/brand";
 import type { CreditMediaModel } from "@openbot/contracts/credit-media";
-import { usagePaceRemainingPercent, usageTone } from "@openbot/team-client/plan-limits";
+import { planLimitWindowKind, usagePaceRemainingPercent, usageTone } from "@openbot/team-client/plan-limits";
 import {
   AppWindow,
   Bot,
@@ -205,7 +205,18 @@ function UsageRings(props: {
       (row.remainingPercent ?? 100) < (lowest.remainingPercent ?? 100) ? row : lowest,
     );
   };
-  const windows = () => [...ringRow().ringWindows].reverse().slice(0, 2);
+  const windows = () => {
+    const drawn = [...ringRow().ringWindows].reverse().slice(0, 2);
+    const [outer, inner] = drawn;
+    if (
+      outer &&
+      inner &&
+      planLimitWindowKind(outer.durationMins).kind === "weekly" &&
+      planLimitWindowKind(inner.durationMins).kind === "fiveHour"
+    )
+      return [inner, outer];
+    return drawn;
+  };
   const paceShown = () =>
     [props.row, ...props.shared].some((row) => props.pace?.shown.includes(accountUsageRowKey(row)) === true);
   const unavailable = () => props.row.readFailed && windows().length === 0;
