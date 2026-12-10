@@ -91,6 +91,7 @@ type AgentEdits = Pick<
   | "provider"
   | "model"
   | "reasoningEffort"
+  | "daybreak"
 >;
 
 type AgentPage =
@@ -227,6 +228,7 @@ function AgentForm({
     (edits.provider !== undefined && edits.provider !== savedProvider) ||
     (edits.model !== undefined && edits.model !== savedModel) ||
     (edits.reasoningEffort !== undefined && edits.reasoningEffort !== savedEffort) ||
+    (edits.daybreak !== undefined && edits.daybreak !== (agent.daybreak === true)) ||
     accountChanged;
   const nameMissing = page === "info" && !name.trim();
   const [triedSave, setTriedSave] = useState(false);
@@ -299,6 +301,9 @@ function AgentForm({
             ...(provider !== undefined && (edits.provider !== undefined || keepQueued) ? { provider } : {}),
             ...(model !== undefined && (edits.model !== undefined || keepQueued) ? { model } : {}),
             ...(edits.reasoningEffort === undefined ? {} : { reasoningEffort: edits.reasoningEffort }),
+            ...(edits.daybreak !== undefined && provider === agent.provider && model === agent.model && !accountChanged
+              ? { daybreak: edits.daybreak }
+              : {}),
             ...(accountChanged || (keepQueued && accountId !== null) ? { providerAccountId: accountId } : {}),
           },
           agent.serverId,
@@ -446,6 +451,16 @@ function AgentForm({
             setAccount(value);
             setError(null);
           }}
+          daybreak={
+            !queued &&
+            !accountChanged &&
+            !poolAccountModels(hostAccounts, "codex", savedAccount).length &&
+            provider === "codex" &&
+            provider === agent.provider &&
+            (edits.model ?? savedModel) === agent.model
+              ? { checked: edits.daybreak ?? agent.daybreak === true, onChange: (daybreak) => change({ daybreak }) }
+              : undefined
+          }
           fastMode={
             provider === agent.provider && (edits.model ?? savedModel) === agent.model
               ? { agent, server: host, available }

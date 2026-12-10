@@ -1,3 +1,4 @@
+import { type DynamicRecord, isBoolean, isDynamicRecord, isString } from "../runtime-values";
 import { TEAM_API_ROUTES } from "../team-api-routes";
 import { decodeAgentCreateOperation } from "./agent-create-operation-v1";
 import { isAgentCreateRoute } from "./current";
@@ -55,6 +56,7 @@ import { decodeTeamProtocolSupportV10, TEAM_PROTOCOL_V10 } from "./v10";
 export interface TeamHttpCodecOptions {
   preserveSemanticTags?: boolean;
   agentCreateModel?: boolean;
+  agentDaybreak?: boolean;
   historyExtent?: boolean;
   uiBlocks?: boolean;
   subagents?: boolean;
@@ -159,15 +161,81 @@ const V9_CODEC: TeamHttpCodec = {
 
 const V10_CODEC: TeamHttpCodec = {
   ...V9_CODEC,
-  encodeResponse: (method, path, status, value, options) =>
-    isCompatibilityRead(method, path, status)
-      ? JSON.stringify(decodeTeamProtocolSupportV10(value))
-      : V9_CODEC.encodeResponse(method, path, status, value, options),
-  decodeResponse: (method, path, status, value) =>
-    isCompatibilityRead(method, path, status)
-      ? { ...decodeTeamProtocolSupportV10(value) }
-      : V9_CODEC.decodeResponse(method, path, status, value),
+  encodeRequest(method, path, value, options) {
+    if (!isDaybreakUpdate(method, path) || !isDynamicRecord(value) || value.daybreak === undefined)
+      return V9_CODEC.encodeRequest(method, path, value, options);
+    const { daybreak, agentId: _agentId, ...fields } = value;
+    const encoded = hasUpdateFields(fields) ? JSON.parse(V9_CODEC.encodeRequest(method, path, fields, options)) : {};
+    return JSON.stringify({ ...encoded, ...daybreakField("daybreak", daybreak) });
+  },
+  decodeRequest(method, path, value, options) {
+    if (!isDaybreakUpdate(method, path) || !isDynamicRecord(value) || value.daybreak === undefined)
+      return V9_CODEC.decodeRequest(method, path, value, options);
+    const { daybreak, ...fields } = value;
+    if (!options.agentDaybreak) return V9_CODEC.decodeRequest(method, path, fields, options);
+    const decoded = hasUpdateFields(fields) ? V9_CODEC.decodeRequest(method, path, fields, options) : {};
+    return { ...decoded, ...daybreakField("daybreak", daybreak) };
+  },
+  encodeResponse(method, path, status, value, options) {
+    if (isCompatibilityRead(method, path, status)) return JSON.stringify(decodeTeamProtocolSupportV10(value));
+    const encoded = V9_CODEC.encodeResponse(method, path, status, value, options);
+    if (!options.agentDaybreak || !isDaybreakResponse(method, path, status)) return encoded;
+    return JSON.stringify(withDaybreakResponse(method, path, JSON.parse(encoded), value));
+  },
+  decodeResponse(method, path, status, value) {
+    if (isCompatibilityRead(method, path, status)) return { ...decodeTeamProtocolSupportV10(value) };
+    const decoded = V9_CODEC.decodeResponse(method, path, status, value);
+    return isDaybreakResponse(method, path, status) ? withDaybreakResponse(method, path, decoded, value) : decoded;
+  },
 };
+
+export function isDaybreakUpdate(method: string, path: string): boolean {
+  return method === "PATCH" && /^\/v1\/agents\/[^/]+$/u.test(new URL(path, "http://openbot.invalid").pathname);
+}
+
+export function isDaybreakResponse(method: string, path: string, status: number): boolean {
+  if (status !== 200) return false;
+  const pathname = new URL(path, "http://openbot.invalid").pathname;
+  return (
+    isDaybreakUpdate(method, path) ||
+    (method === "GET" && (pathname === TEAM_API_ROUTES.agents.all || pathname === TEAM_API_ROUTES.agents.models))
+  );
+}
+
+function hasUpdateFields(fields: DynamicRecord): boolean {
+  return Object.values(fields).some((value) => value !== undefined);
+}
+
+function daybreakField<Key extends "daybreak" | "daybreakBlue">(key: Key, value: unknown) {
+  if (value === undefined) return {};
+  if (!isBoolean(value)) throw new Error("Invalid Daybreak value.");
+  return { [key]: value };
+}
+
+function withDaybreakResponse(
+  method: string,
+  path: string,
+  projected: DecodedResponse,
+  source: unknown,
+): DecodedResponse {
+  if (isDaybreakUpdate(method, path))
+    return isDynamicRecord(projected) && isDynamicRecord(source)
+      ? { ...projected, ...daybreakField("daybreak", source.daybreak) }
+      : projected;
+  if (!Array.isArray(projected) || !Array.isArray(source)) return projected;
+  const models = new URL(path, "http://openbot.invalid").pathname === TEAM_API_ROUTES.agents.models;
+  const sourceByKey = new Map<string, unknown>();
+  for (const row of source) {
+    if (!isDynamicRecord(row) || !isString(row.id)) continue;
+    const key = models ? `${row.provider}:${row.id}` : row.id;
+    sourceByKey.set(key, models ? row.daybreakBlue : row.daybreak);
+  }
+  return projected.map((row) => {
+    if (!isDynamicRecord(row) || !isString(row.id)) return row;
+    const key = models ? `${row.provider}:${row.id}` : row.id;
+    return { ...row, ...daybreakField(models ? "daybreakBlue" : "daybreak", sourceByKey.get(key)) };
+  });
+}
 
 function isCompatibilityRead(method: string, path: string, status: number): boolean {
   return (

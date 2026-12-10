@@ -2,7 +2,7 @@ import { createHash, randomBytes, verify } from "node:crypto";
 import { openAsBlob } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { BROWSER_SECRET_RESPONSE_PATH } from "@openbot/contracts/ipc";
+import { AGENT_DAYBREAK_CAPABILITY, BROWSER_SECRET_RESPONSE_PATH } from "@openbot/contracts/ipc";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { AGENT_BACKGROUND_WORK_CAPABILITY } from "@openbot/contracts/team-protocol/agent-background-work-v1";
@@ -47,6 +47,7 @@ import {
   TEAM_VIDEO_GENERATION_CAPABILITY,
 } from "@openbot/contracts/team-protocol/current";
 import { toWireAgentKeysObjectForPath } from "@openbot/contracts/team-protocol/current-agent-keys";
+import { isDaybreakResponse } from "@openbot/contracts/team-protocol/http-codecs";
 import {
   LARGE_AGENT_LISTS_CAPABILITY,
   LARGE_AGENT_LISTS_CLOSE_REASON,
@@ -145,6 +146,10 @@ import {
   TEAM_PROTOCOL_V10,
   TEAM_PROTOCOL_V10_ABSENT_LIMIT,
 } from "@openbot/contracts/team-protocol/v10";
+import {
+  decodeTeamProtocolV10WebRtcHttpRequest,
+  decodeTeamProtocolV10WebRtcHttpResponse,
+} from "@openbot/contracts/team-protocol/v10-webrtc-adapter";
 import { WORKFLOW_SPOT_CONTROL } from "@openbot/contracts/team-protocol/workflow-presence-v1";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
@@ -813,17 +818,19 @@ export class TeamWebRtcHostPeer {
   ): Effect.fn.Return<TeamProtocolV2Json, RemoteWorkflowError, HostPeerTransport> {
     const sideRoute = teamSideRouteCodec(input.path);
     const decodeRequest =
-      protocol >= 9
-        ? decodeTeamProtocolV9WebRtcHttpRequest
-        : protocol === 8
-          ? decodeTeamProtocolV8WebRtcHttpRequest
-          : protocol === 7
-            ? decodeTeamProtocolV7WebRtcHttpRequest
-            : protocol === 6
-              ? decodeTeamProtocolV6WebRtcHttpRequest
-              : protocol === 5
-                ? decodeTeamProtocolV5WebRtcHttpRequest
-                : decodeTeamProtocolV4WebRtcHttpRequest;
+      protocol >= TEAM_PROTOCOL_V10
+        ? decodeTeamProtocolV10WebRtcHttpRequest
+        : protocol === 9
+          ? decodeTeamProtocolV9WebRtcHttpRequest
+          : protocol === 8
+            ? decodeTeamProtocolV8WebRtcHttpRequest
+            : protocol === 7
+              ? decodeTeamProtocolV7WebRtcHttpRequest
+              : protocol === 6
+                ? decodeTeamProtocolV6WebRtcHttpRequest
+                : protocol === 5
+                  ? decodeTeamProtocolV5WebRtcHttpRequest
+                  : decodeTeamProtocolV4WebRtcHttpRequest;
     const requestBody =
       input.method === "GET"
         ? undefined
@@ -845,6 +852,7 @@ export class TeamWebRtcHostPeer {
                 const decoded = decodeRequest(input.method, input.path, input.body, {
                   preserveSemanticTags,
                   agentCreateModel: peerCapabilities.has(TEAM_AGENT_CREATE_MODEL_CAPABILITY),
+                  agentDaybreak: peerCapabilities.has(AGENT_DAYBREAK_CAPABILITY),
                 });
                 const currentKeysOnWire =
                   (input.method === "POST" && input.path === BROWSER_SECRET_RESPONSE_PATH) ||
@@ -953,7 +961,15 @@ export class TeamWebRtcHostPeer {
                   : peerCapabilities.has(TEAM_LONG_CAPABILITY_LISTS_CAPABILITY) &&
                       isCompatibilityRead(input.method, input.path, response.status)
                     ? { ...decodeTeamProtocolSupportV9(body) }
-                    : webRtcResponseEncoder(protocol)(input.method, input.path, response.status, body, responseOptions),
+                    : protocol >= TEAM_PROTOCOL_V10 && isDaybreakResponse(input.method, input.path, response.status)
+                      ? decodeTeamProtocolV10WebRtcHttpResponse(input.method, input.path, response.status, body)
+                      : webRtcResponseEncoder(protocol)(
+                          input.method,
+                          input.path,
+                          response.status,
+                          body,
+                          responseOptions,
+                        ),
             ),
           }));
         }),

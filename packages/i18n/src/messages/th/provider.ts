@@ -143,6 +143,7 @@ export const messages = {
   "provider.picker.effortLimited": "การตั้งค่า Claude หรือองค์กรของคุณจำกัดระดับความพยายามไว้ที่ {effort}",
   "provider.picker.fast": "เร็ว",
   "provider.picker.fastText": "ตอบเร็วขึ้น ใช้งานมากขึ้น",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "ความเร็ว",
   "provider.picker.standard": "มาตรฐาน",
   "provider.picker.standardText": "ความเร็วเริ่มต้น",

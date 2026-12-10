@@ -153,6 +153,7 @@ export const messages = {
   "provider.picker.effortLimited": "Claude 설정이나 조직에서 추론 강도를 {effort}(으)로 제한했어요.",
   "provider.picker.fast": "빠르게",
   "provider.picker.fastText": "더 빠른 응답, 사용량 증가",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "속도",
   "provider.picker.standard": "표준",
   "provider.picker.standardText": "기본 속도",

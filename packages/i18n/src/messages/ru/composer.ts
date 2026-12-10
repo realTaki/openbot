@@ -159,6 +159,7 @@ export const messages = {
     "Сохранение не подтверждено. Нажмите «Сохранить» ещё раз, чтобы проверить результат.",
   "composer.error.changeModel": "Не удалось сменить модель. Повторите попытку.",
   "composer.error.changeEffort": "Не удалось изменить уровень усилий. Повторите попытку.",
+  "composer.error.changeDaybreak": "Не удалось изменить настройку Daybreak. Попробуйте ещё раз.",
   "composer.error.changeFastMode": "Не удалось изменить быстрый режим. Повторите попытку.",
   "composer.fastMode.confirmTitle": "Включить быстрый режим?",
   "composer.fastMode.confirmDescription":

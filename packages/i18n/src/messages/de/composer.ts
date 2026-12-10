@@ -164,6 +164,7 @@ export const messages = {
     "Das Speichern ist nicht bestätigt. Wähle erneut „Speichern“, um das Ergebnis zu prüfen.",
   "composer.error.changeModel": "Das Modell konnte nicht geändert werden. Versuche es erneut.",
   "composer.error.changeEffort": "Der Denkaufwand konnte nicht geändert werden. Versuche es erneut.",
+  "composer.error.changeDaybreak": "Daybreak konnte nicht geändert werden. Versuche es erneut.",
   "composer.error.changeFastMode": "Der Schnellmodus konnte nicht geändert werden. Versuche es erneut.",
   "composer.fastMode.confirmTitle": "Schnellmodus einschalten?",
   "composer.fastMode.confirmDescription":

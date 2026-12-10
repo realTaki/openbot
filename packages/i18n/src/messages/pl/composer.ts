@@ -160,6 +160,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "Zapis nie jest potwierdzony. Ponów zapis, aby sprawdzić wynik.",
   "composer.error.changeModel": "Nie udało się zmienić modelu. Spróbuj ponownie.",
   "composer.error.changeEffort": "Nie udało się zmienić poziomu wysiłku. Spróbuj ponownie.",
+  "composer.error.changeDaybreak": "Nie udało się zmienić ustawienia Daybreak. Spróbuj ponownie.",
   "composer.error.changeFastMode": "Nie udało się zmienić trybu szybkiego. Spróbuj ponownie.",
   "composer.fastMode.confirmTitle": "Włączyć tryb szybki?",
   "composer.fastMode.confirmDescription":

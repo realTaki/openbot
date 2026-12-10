@@ -318,6 +318,7 @@ export const messages = {
   "mobile.agent.runtime.accountApiKey": "API 金鑰",
   "mobile.agent.runtime.accountUnsupported": "這台主機不支援從遠端裝置更改助手帳號。",
   "mobile.agent.runtime.model": "模型",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "推理",
   "mobile.agent.runtime.effort.none": "無",
   "mobile.agent.runtime.effort.minimal": "最低",

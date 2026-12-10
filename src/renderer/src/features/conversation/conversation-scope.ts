@@ -8,6 +8,7 @@ import {
 } from "@openbot/contracts/chat-tag-references";
 import { isProgressBubbleItemId } from "@openbot/contracts/conversation-narration";
 import {
+  AGENT_DAYBREAK_CAPABILITY,
   type AgentModelChoice,
   AUTOMATIC_VOICE_LANGUAGE,
   customProviderOfModel,
@@ -1747,6 +1748,29 @@ export function createConversationViewScope(props: ConversationProps) {
     await props.onUpdateAgent(agentId, updates);
     return true;
   }
+  const [savingDaybreakFor, setSavingDaybreakFor] = createSignal<string>();
+  const savingDaybreak = () => savingDaybreakFor() !== undefined && savingDaybreakFor() === props.agent?.id;
+  const daybreakChange = () =>
+    !props.agent?.pendingRuntime &&
+    (props.server?.kind === "local" || serverSupportsCapability(props.server, AGENT_DAYBREAK_CAPABILITY))
+      ? (enabled: boolean) => void changeDaybreak(enabled)
+      : undefined;
+  async function changeDaybreak(enabled: boolean): Promise<void> {
+    const agentId = props.agent?.id;
+    if (!agentId || savingDaybreak()) return;
+    setSavingDaybreakFor(agentId);
+    setScopedComposerError(null);
+    try {
+      await saveAgentPatch({ daybreak: enabled }, agentId);
+    } catch (error) {
+      const { t, errorMessage } = currentText();
+      if (props.agent?.id === agentId) {
+        setScopedComposerError(errorMessage(error, t("composer.error.changeDaybreak")));
+      }
+    } finally {
+      if (savingDaybreakFor() === agentId) setSavingDaybreakFor(undefined);
+    }
+  }
   const [fastModeDraft, setFastModeDraft] = createSignal<{ agentId: string; fastMode: boolean; ultrafast: boolean }>();
   const fastMode = () => {
     const draft = fastModeDraft();
@@ -3178,6 +3202,8 @@ export function createConversationViewScope(props: ConversationProps) {
     fastMode,
     ultrafast,
     fastModeChange,
+    daybreakChange,
+    savingDaybreak,
     fastModeConfirmationOpen,
     unsavedKeyDialogOpen,
     saveKeyAndSend,

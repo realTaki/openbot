@@ -324,6 +324,7 @@ export const messages = {
   "mobile.agent.runtime.accountApiKey": "API 키",
   "mobile.agent.runtime.accountUnsupported": "이 호스트는 원격 기기에서 에이전트 계정을 변경할 수 없어요.",
   "mobile.agent.runtime.model": "모델",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "추론",
   "mobile.agent.runtime.effort.none": "없음",
   "mobile.agent.runtime.effort.minimal": "최소",

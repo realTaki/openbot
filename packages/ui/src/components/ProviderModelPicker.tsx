@@ -46,6 +46,7 @@ import {
   SelectTrigger,
   SelectValue,
   SlidersHorizontal,
+  Switch,
   Tabs,
   Text,
   Tooltip,
@@ -87,6 +88,9 @@ interface ProviderModelPickerProps {
   onReasoningEffortChange?: ((effort: AgentReasoningEffort) => void) | undefined;
   fastMode?: boolean | undefined;
   ultrafast?: boolean | undefined;
+  daybreak?: boolean | undefined;
+  savingDaybreak?: boolean | undefined;
+  onDaybreakChange?: ((enabled: boolean) => void) | undefined;
   onFastModeChange?: ((fastMode: boolean, ultrafast: boolean) => void) | undefined;
   disabled?: boolean | undefined;
   disabledReason?: string;
@@ -229,6 +233,18 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
   const modelOption = (provider: string, id: string) =>
     findModelOption(props.modelOptions, props.agentStatus?.providers, provider, id);
   const selectedModel = createMemo(() => modelOption(props.provider, props.value));
+  const daybreakAvailable = () => {
+    if (props.provider !== "codex") return false;
+    const accountId = props.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID;
+    if (accountId === DEFAULT_PROVIDER_ACCOUNT_ID && railPool("codex")) return false;
+    const account = props.agentStatus.providers
+      ?.find((provider) => provider.id === "codex")
+      ?.accounts?.find((entry) => entry.id === accountId);
+    const accountModel = account?.models?.find((model) => model.id === props.value);
+    return (
+      (accountModel ?? (accountId === DEFAULT_PROVIDER_ACCOUNT_ID ? selectedModel() : undefined))?.daybreakBlue === true
+    );
+  };
   const selectedFixed = createMemo(() => fixedModelSettings(selectedModel()));
   const activeProvider = (): RailId =>
     props.provider === "acp" || isCustomEndpointModel(props.provider, props.value, customIds())
@@ -1345,6 +1361,18 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                           </SelectTrigger>
                           <SelectContent class="provider-model-effort-content provider-model-speed-content" />
                         </Select>
+                      </div>
+                    </Show>
+                    <Show when={ownsSelection() && daybreakAvailable() && props.onDaybreakChange}>
+                      <div class="provider-model-effort">
+                        <span>{t("provider.picker.daybreak")}</span>
+                        <Switch
+                          size="sm"
+                          aria-label={t("provider.picker.daybreak")}
+                          checked={props.daybreak === true}
+                          disabled={Boolean(props.disabled || props.savingDaybreak || effortLocked())}
+                          onChange={(enabled) => props.onDaybreakChange?.(enabled)}
+                        />
                       </div>
                     </Show>
                   </Tabs.Content>

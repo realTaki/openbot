@@ -251,6 +251,7 @@ export interface AgentSummary {
   browserProfileId?: string;
   fastMode?: boolean;
   ultrafast?: boolean;
+  daybreak?: boolean;
   busyMessageMode?: BusyMessageMode;
   taskLimit?: number;
   providerAccountId?: string;
@@ -312,6 +313,7 @@ function hasAgentSummaryFields(value: DynamicRecord): boolean {
     (value.browserProfileId === undefined || isBrowserProfileId(value.browserProfileId)) &&
     (value.fastMode === undefined || isBoolean(value.fastMode)) &&
     (value.ultrafast === undefined || isBoolean(value.ultrafast)) &&
+    (value.daybreak === undefined || isBoolean(value.daybreak)) &&
     (value.busyMessageMode === undefined || isBusyMessageMode(value.busyMessageMode)) &&
     (value.taskLimit === undefined || isAgentTaskLimit(value.taskLimit)) &&
     (value.providerAccountId === undefined || isProviderAccountId(value.providerAccountId)) &&
@@ -349,6 +351,8 @@ export interface CreateAgentInput {
   operationId?: string;
 }
 
+export const AGENT_DAYBREAK_CAPABILITY = "agent-daybreak-v1";
+
 export interface UpdateAgentInput {
   agentId: string;
   name?: string;
@@ -366,6 +370,7 @@ export interface UpdateAgentInput {
   quickAcknowledgement?: boolean | null;
   fastMode?: boolean;
   ultrafast?: boolean;
+  daybreak?: boolean;
   busyMessageMode?: BusyMessageMode | null;
   taskLimit?: number | null;
   providerAccountId?: string | null;

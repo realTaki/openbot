@@ -156,6 +156,7 @@ export const messages = {
   "provider.picker.effortLimited": "Claude の設定または組織により、推論の強さは {effort} までに制限されています。",
   "provider.picker.fast": "高速",
   "provider.picker.fastText": "応答が速く、使用量が増えます",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "速度",
   "provider.picker.standard": "標準",
   "provider.picker.standardText": "既定の速度",

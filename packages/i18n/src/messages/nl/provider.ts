@@ -147,6 +147,7 @@ export const messages = {
   "provider.picker.effortLimited": "Je Claude-instellingen of je organisatie beperken de inspanning tot {effort}.",
   "provider.picker.fast": "Snel",
   "provider.picker.fastText": "Snellere antwoorden, meer verbruik",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "Snelheid",
   "provider.picker.standard": "Standaard",
   "provider.picker.standardText": "Standaardsnelheid",

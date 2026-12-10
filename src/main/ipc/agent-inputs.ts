@@ -828,6 +828,10 @@ export function parseUpdateAgent(value: unknown): UpdateAgentInput {
     if (!isBoolean(value.fastMode)) throw new Error("Invalid fast mode value.");
     result.fastMode = value.fastMode;
   }
+  if (value.daybreak !== undefined) {
+    if (!isBoolean(value.daybreak)) throw new Error("Invalid Daybreak value.");
+    result.daybreak = value.daybreak;
+  }
   if (value.ultrafast !== undefined) {
     if (!isBoolean(value.ultrafast)) throw new Error("Invalid fast mode value.");
     result.ultrafast = value.ultrafast;

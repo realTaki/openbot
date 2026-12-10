@@ -157,6 +157,7 @@ export const messages = {
   "provider.picker.effortLimited": "Tu configuración de Claude o tu organización limitan el esfuerzo a {effort}.",
   "provider.picker.fast": "Rápido",
   "provider.picker.fastText": "Respuestas más rápidas, mayor uso",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "Velocidad",
   "provider.picker.standard": "Estándar",
   "provider.picker.standardText": "Velocidad predeterminada",

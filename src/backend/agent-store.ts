@@ -101,6 +101,7 @@ type PersistedStoredAgent = Omit<StoredAgent, "avatarUrl" | "provider" | "access
   browserProfileId?: string;
   fastMode?: boolean;
   ultrafast?: boolean;
+  daybreak?: boolean;
   busyMessageMode?: BusyMessageMode;
   taskLimit?: number;
   providerAccountId?: string;
@@ -816,6 +817,17 @@ export class AgentStore {
         if (!isProviderAccountId(input.providerAccountId)) throw new Error("Invalid provider account.");
         next.providerAccountId = input.providerAccountId;
       }
+      if (input.daybreak !== undefined && !isBoolean(input.daybreak)) throw new Error("Invalid Daybreak value.");
+      if (
+        next.provider !== "codex" ||
+        agent.provider !== next.provider ||
+        next.model !== agent.model ||
+        next.providerAccountId !== agent.providerAccountId
+      ) {
+        delete next.daybreak;
+      } else if (input.daybreak !== undefined) {
+        next.daybreak = input.daybreak;
+      }
       if (input.busyMessageMode === null) delete next.busyMessageMode;
       else if (input.busyMessageMode !== undefined) {
         if (!isBusyMessageMode(input.busyMessageMode)) throw new Error("Invalid busy message mode.");
@@ -918,6 +930,7 @@ export class AgentStore {
       if (next.quickAcknowledgement === undefined) delete agent.quickAcknowledgement;
       if (next.memory === undefined) delete agent.memory;
       if (next.ultrafast === undefined) delete agent.ultrafast;
+      if (next.daybreak === undefined) delete agent.daybreak;
       if (next.avatarColor === undefined) delete agent.avatarColor;
       if (next.chatColor === undefined) delete agent.chatColor;
       if (next.liveVoice === undefined) delete agent.liveVoice;
@@ -941,6 +954,7 @@ export class AgentStore {
         if (previous.quickAcknowledgement === undefined) delete agent.quickAcknowledgement;
         if (previous.memory === undefined) delete agent.memory;
         if (previous.ultrafast === undefined) delete agent.ultrafast;
+        if (previous.daybreak === undefined) delete agent.daybreak;
         if (previous.avatarColor === undefined) delete agent.avatarColor;
         if (previous.chatColor === undefined) delete agent.chatColor;
         if (previous.liveVoice === undefined) delete agent.liveVoice;
@@ -1947,6 +1961,7 @@ function isStoredAgent(value: unknown): value is PersistedStoredAgent {
     (record.browserProfileId === undefined || isBrowserProfileId(record.browserProfileId)) &&
     (record.fastMode === undefined || isBoolean(record.fastMode)) &&
     (record.ultrafast === undefined || isBoolean(record.ultrafast)) &&
+    (record.daybreak === undefined || isBoolean(record.daybreak)) &&
     (record.busyMessageMode === undefined || isBusyMessageMode(record.busyMessageMode)) &&
     (record.taskLimit === undefined || isAgentTaskLimit(record.taskLimit)) &&
     (record.providerAccountId === undefined || isProviderAccountId(record.providerAccountId)) &&
@@ -2029,6 +2044,8 @@ function readStoredAgent(value: unknown): ReadStoredAgent | UnreadableStoredAgen
       : reset("browserProfileId", undefined);
   const fastMode =
     value.fastMode === undefined || isBoolean(value.fastMode) ? value.fastMode : reset("fastMode", undefined);
+  const daybreak =
+    value.daybreak === undefined || isBoolean(value.daybreak) ? value.daybreak : reset("daybreak", undefined);
   const ultrafast =
     value.ultrafast === undefined || isBoolean(value.ultrafast) ? value.ultrafast : reset("ultrafast", undefined);
   const busyMessageMode =
@@ -2129,6 +2146,7 @@ function readStoredAgent(value: unknown): ReadStoredAgent | UnreadableStoredAgen
     ...(browserProfileId === undefined ? {} : { browserProfileId }),
     ...(fastMode === undefined ? {} : { fastMode }),
     ...(ultrafast && fastMode ? { ultrafast } : {}),
+    ...(daybreak === undefined ? {} : { daybreak }),
     ...(busyMessageMode === undefined ? {} : { busyMessageMode }),
     ...(taskLimit === undefined ? {} : { taskLimit }),
     ...(providerAccountId === undefined ? {} : { providerAccountId }),

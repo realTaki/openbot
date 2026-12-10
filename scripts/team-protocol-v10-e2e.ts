@@ -5,7 +5,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type AgentModelOption, LEGACY_AGENT_REASONING_EFFORTS } from "@openbot/contracts/ipc";
+import {
+  AGENT_DAYBREAK_CAPABILITY,
+  type AgentModelOption,
+  LEGACY_AGENT_REASONING_EFFORTS,
+} from "@openbot/contracts/ipc";
 import {
   createTeamProtocolV2Request,
   decodeTeamProtocolSupportV9,
@@ -39,7 +43,10 @@ import {
   TEAM_CAPABILITY_BASELINE_CAPABILITY,
   TEAM_PROTOCOL_V10,
 } from "@openbot/contracts/team-protocol/v10";
-import { decodeTeamProtocolV10WebRtcHttpResponse } from "@openbot/contracts/team-protocol/v10-webrtc-adapter";
+import {
+  decodeTeamProtocolV10WebRtcHttpResponse,
+  encodeTeamProtocolV10WebRtcHttpRequest,
+} from "@openbot/contracts/team-protocol/v10-webrtc-adapter";
 import { plugin } from "bun";
 import { Effect } from "effect";
 import type { AgentBrowserHost } from "../src/backend/agent/turn-lifecycle";
@@ -315,6 +322,7 @@ try {
     id: "gpt-5.6-sol",
     name: "GPT-5.6 Sol",
     description: "Reasoning model.",
+    daybreakBlue: true,
     defaultReasoningEffort: "none",
     supportedReasoningEfforts: [...TEAM_REASONING_EFFORTS],
   };
@@ -488,6 +496,43 @@ try {
   assert.equal(login.status, 200);
   const token = text(record(login.body, "login").sessionToken, "session token");
 
+  await step("HTTP protocol 10: the Daybreak agent preference needs the host capability", async () => {
+    const capabilities = teamCapabilitiesForProtocol(TEAM_PROTOCOL_V10);
+    const headers = teamCapabilityHeaders(TEAM_PROTOCOL_V10, capabilities);
+    const ownerLogin = await http(
+      port,
+      { protocol: TEAM_PROTOCOL_V10, method: "POST", path: "/v1/auth/login", body: OWNER },
+      headers,
+    );
+    assert.equal(ownerLogin.status, 200);
+    const ownerToken = text(record(ownerLogin.body, "owner login").sessionToken, "owner session token");
+    const input = { protocol: TEAM_PROTOCOL_V10, method: "PATCH", path: `/v1/agents/${source.id}`, token: ownerToken };
+    const patch = (daybreak: unknown, requestHeaders: Record<string, string>) =>
+      http(port, { ...input, body: { daybreak } }, requestHeaders);
+    const enabled = await patch(true, headers);
+    assert.equal(enabled.status, 200, JSON.stringify(enabled.body));
+    assert.equal(record(enabled.body, "enabled agent").daybreak, true);
+    const invalid = await patch("true", headers);
+    assert.equal(invalid.status, 400, JSON.stringify(invalid.body));
+    const legacy = await patch(
+      false,
+      teamCapabilityHeaders(
+        TEAM_PROTOCOL_V10,
+        capabilities.filter((capability) => capability !== AGENT_DAYBREAK_CAPABILITY),
+      ),
+    );
+    assert.equal(legacy.status, 400, JSON.stringify(legacy.body));
+    const listed = await http(port, { protocol: TEAM_PROTOCOL_V10, path: "/v1/agents", token: ownerToken }, headers);
+    assert.equal(listed.status, 200, JSON.stringify(listed.body));
+    assert.ok(Array.isArray(listed.body));
+    const saved = listed.body.find((row) => isRecord(row) && row.id === source.id);
+    assert.equal(record(saved, "saved agent").daybreak, true);
+    const disabled = await patch(false, headers);
+    assert.equal(disabled.status, 200, JSON.stringify(disabled.body));
+    assert.equal(record(disabled.body, "disabled agent").daybreak, false);
+    return { enabled: true, invalidRejected: true, legacyIgnored: true, disabled: true };
+  });
+
   async function effortsOverHttp(headers: Record<string, string>) {
     const models = await http(port, { protocol: TEAM_PROTOCOL_V10, path: "/v1/agents/models", token }, headers);
     assert.equal(models.status, 200, JSON.stringify(models.body));
@@ -506,6 +551,7 @@ try {
       teamCapabilityHeaders(TEAM_PROTOCOL_V10, teamCapabilitiesForProtocol(TEAM_PROTOCOL_V10)),
     );
     assert.equal(full.defaultReasoningEffort, "none");
+    assert.equal(full.daybreakBlue, true);
     assert.deepEqual(full.supportedReasoningEfforts, [...TEAM_REASONING_EFFORTS]);
     const headers = teamCapabilityHeaders(TEAM_PROTOCOL_V10, withoutEfforts);
     assert.equal(headers[TEAM_ABSENT_CAPABILITIES_HEADER], TEAM_REASONING_EFFORTS_CAPABILITY);
@@ -637,7 +683,12 @@ try {
       return frame?.type === "auth-confirmed" ? frame : null;
     });
 
-    async function call(path: string, keys: { capabilities: string[]; absent?: string[] }) {
+    async function call(path: string, keys: { capabilities: string[]; absent?: string[] }, daybreak?: boolean) {
+      const method = daybreak === undefined ? "GET" : "PATCH";
+      const body =
+        daybreak === undefined
+          ? null
+          : encodeTeamProtocolV10WebRtcHttpRequest(method, path, { agentId: source.id, daybreak }, {});
       const requestId = randomUUID();
       const from = bridge.sent.length;
       bridge.emit(
@@ -645,7 +696,7 @@ try {
         peerId,
         "rpc",
         encodeTeamProtocolV2Frame(
-          createTeamProtocolV2Request(requestId, "http.request", { method: "GET", path, body: null, ...keys }),
+          createTeamProtocolV2Request(requestId, "http.request", { method, path, body, ...keys }),
         ),
       );
       return bridge.rpcFrom(from, rpcResponse(requestId));
@@ -688,6 +739,19 @@ try {
     return { protocol: negotiated.protocol, reads, names: support.capabilities.length };
   });
 
+  await step("WebRTC protocol 10: the Daybreak preference survives a web client request", async () => {
+    const path = `/v1/agents/${source.id}`;
+    const keys = teamCapabilityLists(TEAM_PROTOCOL_V10, teamCapabilitiesForProtocol(TEAM_PROTOCOL_V10));
+    for (const daybreak of [true, false]) {
+      const frame = await web.call(path, keys, daybreak);
+      assert.ok("result" in frame, JSON.stringify(frame));
+      const result = record(frame.result, "result");
+      const response = decodeTeamProtocolV10WebRtcHttpResponse("PATCH", path, 200, result.body);
+      assert.equal(record(response, "updated agent").daybreak, daybreak);
+    }
+    return { enabled: true, disabled: true };
+  });
+
   const mobile = await connectWebRtc("peer-mobile");
   await step("WebRTC protocol 9 peer (mobile): gets the protocol 9 list, with no `absent`", async () => {
     const frame = await mobile.call("/v1/compatibility", {
@@ -715,6 +779,7 @@ try {
     };
     const full = await efforts(teamCapabilityLists(TEAM_PROTOCOL_V10, teamCapabilitiesForProtocol(TEAM_PROTOCOL_V10)));
     assert.equal(full.defaultReasoningEffort, "none");
+    assert.equal(full.daybreakBlue, true);
     const lists = teamCapabilityLists(TEAM_PROTOCOL_V10, withoutEfforts);
     assert.deepEqual(lists.absent, [TEAM_REASONING_EFFORTS_CAPABILITY]);
     const left = await efforts(lists);

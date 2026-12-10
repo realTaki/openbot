@@ -204,8 +204,20 @@ export interface ModelListResponse {
     upgrade?: string;
     serviceTiers?: Array<{ id: string; name?: string }>;
     additionalSpeedTiers?: string[];
+    daybreakBlue?: boolean;
     steersTurns?: boolean;
   }>;
+}
+
+function decodeDaybreakOffer(offer: unknown): { daybreakBlue?: boolean } {
+  if (!isRecord(offer) || !Array.isArray(offer.cyber)) return {};
+  return {
+    daybreakBlue:
+      offer.cyber.includes("daybreakBlue") &&
+      (offer.daybreakAvailability === undefined ||
+        offer.daybreakAvailability === "default" ||
+        offer.daybreakAvailability === "available"),
+  };
 }
 
 export function decodeModelListResponse(value: unknown): ModelListResponse {
@@ -221,6 +233,7 @@ export function decodeModelListResponse(value: unknown): ModelListResponse {
       ...(isString(item.defaultReasoningEffort) ? { defaultReasoningEffort: item.defaultReasoningEffort } : {}),
       ...(isBoolean(item.hidden) ? { hidden: item.hidden } : {}),
       ...(isString(item.upgrade) ? { upgrade: item.upgrade } : {}),
+      ...decodeDaybreakOffer(item.availableAccessPrograms),
       ...(item.steersTurns === true ? { steersTurns: true } : {}),
       ...(isBoolean(item.reasoningEffortConfigurable)
         ? { reasoningEffortConfigurable: item.reasoningEffortConfigurable }

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { isAvatarMimeType } from "@openbot/contracts/avatar-images";
 import { AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
+  AGENT_DAYBREAK_CAPABILITY,
   BROWSER_SECRET_RESPONSE_PATH,
   type ConversationReadState,
   type CreateAgentInput,
@@ -291,7 +292,12 @@ export async function routeAgents(
       return json(200, skills ? await runCauseEffect(skills.listInstalledForChatTags(agentId, { problems })) : []);
     }
     if (method === "PATCH" && !action) {
-      const input = agentUpdate(await readJson(request), agentId);
+      const body = await readJson(request);
+      const input = agentUpdate(body, agentId);
+      if (body.daybreak !== undefined && capabilities.has(AGENT_DAYBREAK_CAPABILITY)) {
+        if (typeof body.daybreak !== "boolean") throw new HttpError(400, "daybreak is invalid.");
+        input.daybreak = body.daybreak;
+      }
       if (input.provider !== undefined) requireVisibleProvider({ provider: input.provider });
       return json(200, await runCauseEffect(agents.updateAgent(input, undefined, false)));
     }

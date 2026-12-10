@@ -2152,8 +2152,24 @@ export class ProviderRuntime implements ProviderPort {
 
   #extraModels(provider: AgentProvider, account: ProviderAccountStatus): ProviderAccountStatus {
     if (!account.models) return account;
-    const models = account.models.filter((model) => !this.#modelCatalog.lists(provider, model.id));
+    const models = account.models.filter(
+      (model) => model.daybreakBlue !== undefined || !this.#modelCatalog.lists(provider, model.id),
+    );
     return { ...account, models };
+  }
+
+  codexDaybreakOffer(agent: AgentSummary, client: AgentClient): boolean | undefined {
+    if (client.provider !== "codex" || agent.model.startsWith("gpt-daybreak-")) return undefined;
+    const confined = this.#confined.get(agent.id);
+    if (confined ? confined.client !== client : this.#clients.get("codex") !== client) return undefined;
+    const accountId = confined?.accountId ?? DEFAULT_PROVIDER_ACCOUNT_ID;
+    const accountModels = this.listedAccountModels("codex", accountId);
+    const models =
+      !accountModels?.length && accountId === DEFAULT_PROVIDER_ACCOUNT_ID ? this.#modelCatalog.list() : accountModels;
+    const codexModels = models?.filter((model) => model.provider === "codex") ?? [];
+    const offer = codexModels.find((model) => model.id === agent.model)?.daybreakBlue;
+    if (!codexModels.some((model) => model.daybreakBlue !== undefined)) return undefined;
+    return offer === true && accountId === (agent.providerAccountId ?? DEFAULT_PROVIDER_ACCOUNT_ID);
   }
 
   accountModels(provider: AgentProvider, accountId: string | undefined): AgentModelOption[] {

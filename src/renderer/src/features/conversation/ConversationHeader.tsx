@@ -36,6 +36,8 @@ export function ConversationHeader() {
     fastMode,
     ultrafast,
     fastModeChange,
+    daybreakChange,
+    savingDaybreak,
     props,
     runningTurnRuntime,
     selectAndConfirmModel,
@@ -159,6 +161,9 @@ export function ConversationHeader() {
         fastMode: fastMode(),
         ultrafast: ultrafast(),
         onFastModeChange: fastModeChange(),
+        daybreak: props.agent?.daybreak,
+        savingDaybreak: savingDaybreak(),
+        onDaybreakChange: daybreakChange(),
       }}
       remoteControl={
         props.remoteDesktopEnabled !== false && props.server?.kind === "remote"

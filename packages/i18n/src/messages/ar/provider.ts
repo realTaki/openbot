@@ -169,6 +169,7 @@ export const messages = {
   "provider.picker.effortLimited": "إعدادات Claude أو مؤسستك تحدّ الجهد عند {effort}.",
   "provider.picker.fast": "سريع",
   "provider.picker.fastText": "ردود أسرع واستخدام أكبر",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "السرعة",
   "provider.picker.standard": "عادي",
   "provider.picker.standardText": "السرعة الافتراضية",

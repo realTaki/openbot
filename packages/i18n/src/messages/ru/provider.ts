@@ -169,6 +169,7 @@ export const messages = {
   "provider.picker.effortLimited": "Настройки Claude или ваша организация ограничивают уровень до «{effort}».",
   "provider.picker.fast": "Быстро",
   "provider.picker.fastText": "Более быстрые ответы, больший расход",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "Скорость",
   "provider.picker.standard": "Обычная",
   "provider.picker.standardText": "Скорость по умолчанию",

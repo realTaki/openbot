@@ -147,6 +147,11 @@ export class ModelCatalog {
         supportedReasoningEfforts: efforts.length ? efforts : (fallback?.supportedReasoningEfforts ?? ["medium"]),
         ...(server.reasoningEffortConfigurable === false ? { reasoningEffortConfigurable: false } : {}),
         ...(isOlderListing(server, serverModels) ? { listing: "older" as const } : {}),
+        ...(client.provider === "codex" &&
+        server.daybreakBlue !== undefined &&
+        !server.model.startsWith("gpt-daybreak-")
+          ? { daybreakBlue: server.daybreakBlue }
+          : {}),
         ...catalog.modelFields?.(server),
       });
     }

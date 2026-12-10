@@ -155,6 +155,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "الحفظ غير مؤكد. أعد محاولة الحفظ للتحقق من النتيجة.",
   "composer.error.changeModel": "تعذّر تغيير النموذج. حاول مرة أخرى.",
   "composer.error.changeEffort": "تعذّر تغيير مستوى الجهد. حاول مرة أخرى.",
+  "composer.error.changeDaybreak": "تعذّر تغيير إعداد Daybreak. حاول مرة أخرى.",
   "composer.error.changeFastMode": "تعذّر تغيير الوضع السريع. حاول مرة أخرى.",
   "composer.fastMode.confirmTitle": "تشغيل الوضع السريع؟",
   "composer.fastMode.confirmDescription":

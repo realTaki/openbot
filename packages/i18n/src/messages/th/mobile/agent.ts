@@ -319,6 +319,7 @@ export const messages = {
   "mobile.agent.runtime.accountApiKey": "คีย์ API",
   "mobile.agent.runtime.accountUnsupported": "โฮสต์นี้เปลี่ยนบัญชีของเอเจนต์จากอุปกรณ์ระยะไกลไม่ได้",
   "mobile.agent.runtime.model": "โมเดล",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "การใช้เหตุผล",
   "mobile.agent.runtime.effort.none": "ไม่มี",
   "mobile.agent.runtime.effort.minimal": "น้อยที่สุด",

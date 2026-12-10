@@ -316,6 +316,7 @@ export const messages = {
   "mobile.agent.runtime.accountApiKey": "API 密钥",
   "mobile.agent.runtime.accountUnsupported": "这台主机不支持从远程设备更改助手账号。",
   "mobile.agent.runtime.model": "模型",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "推理",
   "mobile.agent.runtime.effort.none": "无",
   "mobile.agent.runtime.effort.minimal": "最低",

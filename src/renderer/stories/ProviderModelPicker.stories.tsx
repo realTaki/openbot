@@ -1,4 +1,5 @@
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
+import { createSignal } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { STORY_AGENT_STATUS, STORY_MODELS } from "./fixtures";
@@ -331,5 +332,31 @@ export const CodexModelCatalogSource: Story = {
     value: "gemma4:latest",
     modelOptions: [...codexOllamaModels, ...STORY_MODELS.filter((model) => model.provider !== "codex")],
     agentStatus: codexStatusWithSource({ kind: "catalog" }),
+  },
+};
+
+export const Daybreak: Story = {
+  args: {
+    value: "gpt-6-sol",
+    modelOptions: [
+      ...STORY_MODELS,
+      {
+        id: "gpt-6-sol",
+        provider: "codex",
+        name: "GPT-6 Sol",
+        description: "",
+        defaultReasoningEffort: "high",
+        supportedReasoningEfforts: ["medium", "high"],
+        fastServiceTier: "priority",
+        daybreakBlue: true,
+      },
+    ],
+    reasoningEffort: "high",
+    onReasoningEffortChange: fn(),
+    onFastModeChange: fn(),
+  },
+  render: (input) => {
+    const [enabled, setEnabled] = createSignal(false);
+    return <ProviderModelPicker {...input} daybreak={enabled()} onDaybreakChange={setEnabled} />;
   },
 };

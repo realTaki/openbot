@@ -152,6 +152,7 @@ export const messages = defineMessages("provider", {
   "provider.picker.effortLimited": "Your Claude settings or organization limit the effort to {effort}.",
   "provider.picker.fast": "Fast",
   "provider.picker.fastText": "Faster responses, increased usage",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "Speed",
   "provider.picker.standard": "Standard",
   "provider.picker.standardText": "Default speed",
