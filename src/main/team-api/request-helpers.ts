@@ -1,6 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import {
+  AGENT_DAYBREAK_CAPABILITY,
   AGENT_WELCOME_ITEM_TYPE,
   type AgentAccessLevel,
   agentAccessRank,
@@ -333,6 +334,7 @@ export async function readJson(request: IncomingMessage): Promise<DynamicRecord>
     return teamHttpCodec(requestProtocol(request)).decodeRequest(request.method ?? "GET", path, value, {
       preserveSemanticTags: supportsTeamSemanticTags(capabilities),
       agentCreateModel: capabilities.has(TEAM_AGENT_CREATE_MODEL_CAPABILITY),
+      agentDaybreak: capabilities.has(AGENT_DAYBREAK_CAPABILITY),
     });
   } catch {
     throw new HttpError(400, "A valid JSON object is required.");

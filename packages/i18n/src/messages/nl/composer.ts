@@ -158,6 +158,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "Opslaan is niet bevestigd. Kies opnieuw Opslaan om het resultaat te controleren.",
   "composer.error.changeModel": "Kan het model niet wijzigen. Probeer het opnieuw.",
   "composer.error.changeEffort": "Kan het denkniveau niet wijzigen. Probeer het opnieuw.",
+  "composer.error.changeDaybreak": "Daybreak kon niet worden gewijzigd. Probeer het opnieuw.",
   "composer.error.changeFastMode": "Kan de snelle modus niet wijzigen. Probeer het opnieuw.",
   "composer.fastMode.confirmTitle": "Snelle modus inschakelen?",
   "composer.fastMode.confirmDescription":

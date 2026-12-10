@@ -352,6 +352,7 @@ export const messages = {
   "mobile.agent.runtime.accountApiKey": "API-ключ",
   "mobile.agent.runtime.accountUnsupported": "Этот хост не позволяет менять аккаунт агента с удалённого устройства.",
   "mobile.agent.runtime.model": "Модель",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "Рассуждение",
   "mobile.agent.runtime.effort.none": "Нет",
   "mobile.agent.runtime.effort.minimal": "Минимальное",

@@ -28,7 +28,7 @@ import {
   usePlanLimits,
 } from "@/features/servers/model/plan-limits";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
-import { SettingsPicker } from "@/features/settings/components/settings-controls";
+import { SettingsPicker, SettingsSwitch } from "@/features/settings/components/settings-controls";
 import {
   type MobileAgent,
   useMobileWorkspaceActions,
@@ -113,6 +113,7 @@ export function AgentRuntimeFields({
   onChange,
   onAccountChange,
   fastMode,
+  daybreak,
   modelPickerRoute,
   workspaceOnly = false,
 }: {
@@ -132,6 +133,7 @@ export function AgentRuntimeFields({
   onChange: (value: Pick<UpdateAgentInput, "provider" | "model" | "reasoningEffort">) => void;
   onAccountChange?: (accountId: string) => void;
   fastMode?: AgentHostFieldsProps;
+  daybreak?: { checked: boolean; onChange: (enabled: boolean) => void } | undefined;
   workspaceOnly?: boolean;
 }) {
   const { t } = useText();
@@ -149,6 +151,11 @@ export function AgentRuntimeFields({
   const accountModels = poolModels.length ? [...ownModels, ...poolModels] : ownModels;
   const options = withAccountModels(models.data?.filter((option) => option.provider === provider) ?? [], accountModels);
   const selected = options.find((option) => option.id === model);
+  const daybreakModel =
+    ownModels.find((option) => option.id === model) ??
+    (accountId === DEFAULT_PROVIDER_ACCOUNT_ID
+      ? models.data?.find((option) => option.provider === "codex" && option.id === model)
+      : undefined);
   const enabled = available && !saving && options.length > 0;
   const showsModel = foreignProvider === undefined && (!hostDefault || provider !== undefined);
   const spentLimit = useSpentLimitText(serverId, showsModel ? provider : undefined, accountId, model);
@@ -285,6 +292,17 @@ export function AgentRuntimeFields({
         ) : null}
       </SettingsSection>
       {fastMode && showsModel && selected?.fastServiceTier ? <AgentSpeedField {...fastMode} model={selected} /> : null}
+      {daybreak && showsModel && provider === "codex" && daybreakModel?.daybreakBlue ? (
+        <SettingsSection>
+          <SettingsSwitch
+            label={t("mobile.agent.runtime.daybreak")}
+            value={daybreak.checked}
+            disabled={!enabled}
+            dark={theme === "dark"}
+            onValueChange={daybreak.onChange}
+          />
+        </SettingsSection>
+      ) : null}
       {models.isError ? (
         <Button variant="ghost" onPress={() => void models.refetch()}>
           <Button.Label>{t("mobile.agent.runtime.retryModels")}</Button.Label>

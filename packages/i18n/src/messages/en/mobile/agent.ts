@@ -321,6 +321,7 @@ export const messages = defineMessages("mobile.agent", {
   "mobile.agent.runtime.accountApiKey": "API key",
   "mobile.agent.runtime.accountUnsupported": "This host cannot change the agent account from a remote device.",
   "mobile.agent.runtime.model": "Model",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "Reasoning",
   "mobile.agent.runtime.effort.none": "None",
   "mobile.agent.runtime.effort.minimal": "Minimal",

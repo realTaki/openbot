@@ -257,6 +257,7 @@ export interface AgentProfile {
   browserProfileId?: string | undefined;
   fastMode?: boolean | undefined;
   ultrafast?: boolean | undefined;
+  daybreak?: boolean | undefined;
   busyMessageMode?: ClientAgentSummary["busyMessageMode"];
   taskLimit?: ClientAgentSummary["taskLimit"];
   backupModels?: ClientAgentSummary["backupModels"];

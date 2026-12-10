@@ -142,6 +142,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "保存未确认，请再次点击保存以检查结果。",
   "composer.error.changeModel": "无法切换模型，请重试。",
   "composer.error.changeEffort": "无法调整强度，请重试。",
+  "composer.error.changeDaybreak": "无法更改 Daybreak 设置。请重试。",
   "composer.error.changeFastMode": "无法更改快速模式，请重试。",
   "composer.fastMode.confirmTitle": "开启快速模式？",
   "composer.fastMode.confirmDescription":

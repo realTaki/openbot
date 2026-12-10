@@ -336,6 +336,7 @@ export const messages = {
   "mobile.agent.runtime.accountUnsupported":
     "Dieser Host kann das Konto des Agenten nicht von einem Remote-Gerät aus ändern.",
   "mobile.agent.runtime.model": "Modell",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "Denkaufwand",
   "mobile.agent.runtime.effort.none": "Keine",
   "mobile.agent.runtime.effort.minimal": "Minimal",

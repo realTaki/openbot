@@ -305,6 +305,7 @@ export interface MobileAgent {
   model?: AgentModelId;
   reasoningEffort?: AgentReasoningEffort;
   pendingRuntime?: AgentPendingRuntime | undefined;
+  daybreak?: boolean | undefined;
   notifications?: boolean;
   workspacePath?: string;
   id: string;

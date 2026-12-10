@@ -20,7 +20,12 @@ export const providerAccountModelWire = fields(
     defaultReasoningEffort: effort,
     supportedReasoningEfforts: list(effort, 16),
   },
-  { reasoningEffortConfigurable: boolean, fastServiceTier: string(64), ultrafastServiceTier: string(64) },
+  {
+    reasoningEffortConfigurable: boolean,
+    fastServiceTier: string(64),
+    ultrafastServiceTier: string(64),
+    daybreakBlue: boolean,
+  },
 );
 
 export const PROVIDER_ACCOUNT_MODELS_CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([

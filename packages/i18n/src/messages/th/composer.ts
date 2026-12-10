@@ -145,6 +145,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "ยังไม่ได้ยืนยันการบันทึก กดบันทึกอีกครั้งเพื่อตรวจสอบผลลัพธ์",
   "composer.error.changeModel": "เปลี่ยนโมเดลไม่สำเร็จ ลองอีกครั้ง",
   "composer.error.changeEffort": "เปลี่ยนระดับความพยายามไม่สำเร็จ ลองอีกครั้ง",
+  "composer.error.changeDaybreak": "เปลี่ยนการตั้งค่า Daybreak ไม่สำเร็จ ลองอีกครั้ง",
   "composer.error.changeFastMode": "เปลี่ยนโหมดเร็วไม่สำเร็จ ลองอีกครั้ง",
   "composer.fastMode.confirmTitle": "เปิดโหมดเร็วไหม",
   "composer.fastMode.confirmDescription":

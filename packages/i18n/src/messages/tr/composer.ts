@@ -158,6 +158,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "Kaydetme doğrulanmadı. Sonucu kontrol etmek için Kaydet'i tekrar deneyin.",
   "composer.error.changeModel": "Model değiştirilemedi. Tekrar deneyin.",
   "composer.error.changeEffort": "Efor değiştirilemedi. Tekrar deneyin.",
+  "composer.error.changeDaybreak": "Daybreak ayarı değiştirilemedi. Tekrar deneyin.",
   "composer.error.changeFastMode": "Hızlı mod değiştirilemedi. Tekrar deneyin.",
   "composer.fastMode.confirmTitle": "Hızlı mod açılsın mı?",
   "composer.fastMode.confirmDescription":

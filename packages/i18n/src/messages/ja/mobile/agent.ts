@@ -330,6 +330,7 @@ export const messages = {
   "mobile.agent.runtime.accountUnsupported":
     "このホストでは、リモートデバイスからエージェントのアカウントを変更できません。",
   "mobile.agent.runtime.model": "モデル",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "推論",
   "mobile.agent.runtime.effort.none": "なし",
   "mobile.agent.runtime.effort.minimal": "最小",

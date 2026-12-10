@@ -152,6 +152,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "השמירה לא אושרה. יש לנסות לשמור שוב כדי לבדוק את התוצאה.",
   "composer.error.changeModel": "לא ניתן לשנות מודל. יש לנסות שוב.",
   "composer.error.changeEffort": "לא ניתן לשנות את רמת המאמץ. יש לנסות שוב.",
+  "composer.error.changeDaybreak": "לא ניתן לשנות את Daybreak. יש לנסות שוב.",
   "composer.error.changeFastMode": "לא ניתן לשנות את המצב המהיר. יש לנסות שוב.",
   "composer.fastMode.confirmTitle": "להפעיל את המצב המהיר?",
   "composer.fastMode.confirmDescription":

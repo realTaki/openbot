@@ -153,6 +153,7 @@ export const messages = {
   "provider.picker.effortLimited": "Claude ayarların veya kuruluşun eforu {effort} ile sınırlıyor.",
   "provider.picker.fast": "Hızlı",
   "provider.picker.fastText": "Daha hızlı yanıtlar, daha fazla kullanım",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "Hız",
   "provider.picker.standard": "Standart",
   "provider.picker.standardText": "Varsayılan hız",

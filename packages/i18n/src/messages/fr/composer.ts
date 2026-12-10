@@ -163,6 +163,7 @@ export const messages = {
     "L’enregistrement n’est pas confirmé. Relancez l’enregistrement pour vérifier le résultat.",
   "composer.error.changeModel": "Impossible de changer de modèle. Réessayez.",
   "composer.error.changeEffort": "Impossible de changer le niveau d’effort. Réessayez.",
+  "composer.error.changeDaybreak": "Impossible de modifier Daybreak. Réessayez.",
   "composer.error.changeFastMode": "Impossible de changer le mode rapide. Réessayez.",
   "composer.fastMode.confirmTitle": "Activer le mode rapide ?",
   "composer.fastMode.confirmDescription":

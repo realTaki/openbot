@@ -112,6 +112,7 @@ export interface AgentModelOption {
   reasoningEffortConfigurable?: boolean;
   fastServiceTier?: string;
   ultrafastServiceTier?: string;
+  daybreakBlue?: boolean;
   listing?: AgentModelListing;
   steersTurns?: boolean;
   workspaceOnlyUnavailable?: boolean;
@@ -140,6 +141,7 @@ function hasAgentModelOptionFields(value: DynamicRecord): boolean {
     (value.fastServiceTier === undefined || isBoundedString(value.fastServiceTier, INPUT_LIMITS.serviceTier)) &&
     (value.ultrafastServiceTier === undefined ||
       isBoundedString(value.ultrafastServiceTier, INPUT_LIMITS.serviceTier)) &&
+    (value.daybreakBlue === undefined || isBoolean(value.daybreakBlue)) &&
     (value.listing === undefined || isOneOf(AGENT_MODEL_LISTINGS, value.listing)) &&
     (value.steersTurns === undefined || isBoolean(value.steersTurns)) &&
     (value.inputs === undefined ||

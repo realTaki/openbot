@@ -149,6 +149,7 @@ export const messages = {
   "composer.error.saveUnconfirmed": "저장 여부를 확인하지 못했어요. 저장을 다시 시도해 결과를 확인하세요.",
   "composer.error.changeModel": "모델을 변경할 수 없었어요. 다시 시도해 주세요.",
   "composer.error.changeEffort": "추론 강도를 변경할 수 없었어요. 다시 시도해 주세요.",
+  "composer.error.changeDaybreak": "Daybreak를 변경하지 못했습니다. 다시 시도해 주세요.",
   "composer.error.changeFastMode": "빠른 모드를 변경할 수 없었어요. 다시 시도해 주세요.",
   "composer.fastMode.confirmTitle": "빠른 모드를 켤까요?",
   "composer.fastMode.confirmDescription":

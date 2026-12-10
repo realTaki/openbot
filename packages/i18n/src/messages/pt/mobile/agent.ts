@@ -330,6 +330,7 @@ export const messages = {
   "mobile.agent.runtime.accountUnsupported":
     "Este computador anfitrião não pode alterar a conta do agente a partir de um dispositivo remoto.",
   "mobile.agent.runtime.model": "Modelo",
+  "mobile.agent.runtime.daybreak": "Daybreak",
   "mobile.agent.runtime.reasoning": "Raciocínio",
   "mobile.agent.runtime.effort.none": "Nenhum",
   "mobile.agent.runtime.effort.minimal": "Mínimo",

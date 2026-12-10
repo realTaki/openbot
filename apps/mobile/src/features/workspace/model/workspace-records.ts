@@ -31,6 +31,7 @@ export type RemoteAgent = Pick<
       | "provider"
       | "model"
       | "reasoningEffort"
+      | "daybreak"
       | "pendingRuntime"
       | "avatarUrl"
       | "notifications"
@@ -53,6 +54,7 @@ export function projectAgent(serverId: string, agent: RemoteAgent, avatarColor: 
     foreignProvider: agent.foreignProvider,
     model: agent.model,
     reasoningEffort: agent.reasoningEffort,
+    daybreak: agent.daybreak,
     pendingRuntime: agent.pendingRuntime,
     notifications: agent.notifications,
     workspacePath: agent.workspacePath,
@@ -98,6 +100,7 @@ export function decodeAgent(value: unknown): RemoteAgent {
     foreignProvider: isAgentProviderRef(value.provider) ? foreignProvider(value.provider) : undefined,
     model: isAgentModel(value.model) ? value.model : undefined,
     reasoningEffort: isReasoningEffort(value.reasoningEffort) ? value.reasoningEffort : undefined,
+    daybreak: isBoolean(value.daybreak) ? value.daybreak : undefined,
     pendingRuntime: isAgentPendingRuntime(value.pendingRuntime) ? value.pendingRuntime : undefined,
     notifications: isBoolean(value.notifications) ? value.notifications : undefined,
     workspacePath: isString(value.workspacePath) && value.workspacePath ? value.workspacePath : undefined,
@@ -148,6 +151,7 @@ export function updateAgentPayload(input: UpdateAgentInput): { [key: string]: Te
     ...(input.provider === undefined ? {} : { provider: input.provider }),
     ...(input.model === undefined ? {} : { model: input.model }),
     ...(input.reasoningEffort === undefined ? {} : { reasoningEffort: input.reasoningEffort }),
+    ...(input.daybreak === undefined ? {} : { daybreak: input.daybreak }),
     ...(input.avatarSeed === undefined ? {} : { avatarSeed: input.avatarSeed }),
     ...(input.avatarHue === undefined ? {} : { avatarHue: input.avatarHue }),
   };

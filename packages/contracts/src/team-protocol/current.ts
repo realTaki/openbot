@@ -1,3 +1,4 @@
+import { AGENT_DAYBREAK_CAPABILITY } from "../ipc-agents";
 import { BROWSER_SECRET_CAPABILITY } from "../ipc-browser-secret";
 import { CHANNEL_DELETE_CAPABILITY, CHANNEL_TASK_CANCEL_CAPABILITY } from "../ipc-chat-channels";
 import { MCP_SERVERS_CAPABILITY } from "../ipc-mcp-servers";
@@ -999,6 +1000,7 @@ const TEAM_CAPABILITY_REGISTRY = [
   [ROUTINE_CHECK_SCRIPTS_CAPABILITY, V10],
   [WHATSAPP_EVERY_MESSAGE_CAPABILITY, V10],
   [QUEUE_WELCOME_CAPABILITY, V10],
+  [AGENT_DAYBREAK_CAPABILITY, V10],
 ] as const satisfies readonly (readonly [string, TeamCapabilityPlacement])[];
 
 export const TEAM_CURRENT_CAPABILITIES = TEAM_CAPABILITY_REGISTRY.map(([capability]) => capability);

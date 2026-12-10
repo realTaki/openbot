@@ -151,6 +151,7 @@ export const messages = {
   "provider.picker.effortLimited": "你的 Claude 設定或組織將推理強度限制為 {effort}。",
   "provider.picker.fast": "快速",
   "provider.picker.fastText": "響應更快，用量更多",
+  "provider.picker.daybreak": "Daybreak",
   "provider.picker.speed": "速度",
   "provider.picker.standard": "標準",
   "provider.picker.standardText": "預設速度",

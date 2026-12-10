@@ -13,6 +13,7 @@ import { classifyFailure } from "@openbot/telemetry";
 import { classifyUserError } from "@openbot/user-errors";
 import { Deferred, Effect, Result, Schema } from "effect";
 import {
+  type AgentClient,
   type AgentProvider,
   ProviderModelLimitedError,
   ProviderModelNotOfferedError,
@@ -1158,6 +1159,11 @@ export class DrainScheduler {
                 approvalPolicy: this.#threads.approvalPolicy(agent),
                 approvalsReviewer: "user",
                 sandboxPolicy,
+                ...this.#daybreakProgram(
+                  agent,
+                  client,
+                  batch.every((item) => item.delivery.sender.kind === "user"),
+                ),
                 ...(client.provider === "codex" || client.provider === "claude"
                   ? this.#serviceTier(agent, client.provider)
                   : {}),
@@ -1644,6 +1650,24 @@ export class DrainScheduler {
   #deliveryProviders(agentId: string): AgentProvider[] {
     const agent = this.#store.get(agentId);
     return agent ? [providerForAgent(agent)] : [...AGENT_PROVIDERS];
+  }
+
+  #daybreakProgram(
+    agent: AgentSummary,
+    client: AgentClient,
+    userMessage: boolean,
+  ): { cyberAccessProgram?: "daybreakBlue" | "standard" } {
+    const offer = this.#providers.codexDaybreakOffer(agent, client);
+    if (offer === undefined) return {};
+    const current = this.#store.get(agent.id);
+    const enabled =
+      offer &&
+      userMessage &&
+      current?.daybreak === true &&
+      current.provider === agent.provider &&
+      current.model === agent.model &&
+      current.providerAccountId === agent.providerAccountId;
+    return { cyberAccessProgram: enabled ? "daybreakBlue" : "standard" };
   }
 
   #serviceTier(agent: AgentSummary, provider: "codex" | "claude"): { serviceTier?: string | null } {
